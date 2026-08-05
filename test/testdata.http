@@ -1,0 +1,82 @@
+@serve = http://localhost:4004/odata/v4/admin
+###
+GET {{serve}}/Books
+
+### 
+GET {{serve}}/Books(201)
+
+### 
+GET http://localhost:4004/odata/v4/admin/Books
+
+###
+GET http://localhost:4004/odata/v4/admin/Genres
+
+###
+GET http://localhost:4004/odata/v4/admin/Books?$filter=ID eq 201
+
+###
+GET {{serve}}/Books(222)?$select=ID,title,price
+
+###
+GET {{serve}}/Books(222)?$expand=author
+
+###
+POST {{serve}}/Books
+Content-Type: application/json
+
+{
+  "ID": 222,
+  "title": "Heights",
+  "descr": null,
+  "author_ID": 101,
+  "genre_ID": 11,
+  "stock": 12,
+  "price": 20.05,
+  "currency_code": "USD"
+}
+
+###
+PATCH {{serve}}/Books(222)
+Content-Type: application/json
+
+{
+    "title": "Hello World",
+    "currency_code": "USD"
+}
+###
+PATCH {{serve}}/Books(201)
+Content-Type: application/json
+
+{
+    "price": 10.05,
+    "currency_code": "USD"
+}
+
+###
+PATCH {{serve}}/Books(251)
+Content-Type: application/json
+
+{
+    "price": 12.08,
+    "currency_code": "USD"
+}
+###
+PATCH {{serve}}/Books(252)
+Content-Type: application/json
+
+{
+    "price": 33.01,
+    "currency_code": "USD"
+}
+
+###
+GET {{serve}}/Books?$orderby=price desc
+
+###
+GET {{serve}}/Books?$orderby=price asc
+
+###
+DELETE {{serve}}/Books(207)
+
+###
+GET {{serve}}/Books(207)
