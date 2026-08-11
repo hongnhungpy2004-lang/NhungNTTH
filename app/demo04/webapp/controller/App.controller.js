@@ -3,7 +3,7 @@ sap.ui.define([
 ], (BaseController) => {
   "use strict";
 
-  return BaseController.extend("contract.controller.App", {
+  return BaseController.extend("demo04.controller.App", {
       onInit() {
       }
   });

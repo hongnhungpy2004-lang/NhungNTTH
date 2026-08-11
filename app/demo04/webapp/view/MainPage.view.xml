@@ -1,0 +1,130 @@
+<mvc:View controllerName="demo04.controller.MainPage"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m"
+    xmlns:f="sap.f"
+    xmlns:fb="sap.ui.comp.filterbar">
+
+    <f:DynamicPage>
+
+        <f:title>
+            <f:DynamicPageTitle>
+                <f:heading>
+                    <Title text="Books List"/>
+                </f:heading>
+            </f:DynamicPageTitle>
+        </f:title>
+
+
+        <f:header>
+            <f:DynamicPageHeader>
+
+                <f:content>
+
+                    <fb:FilterBar id="filterbar" search=".onSearch">
+
+                        <fb:filterGroupItems>
+
+                            <fb:FilterGroupItem name="ID" label="ID" groupName="Group1" visibleInFilterBar="true">
+
+                                <fb:control>
+                                    <MultiComboBox id="idComboBox1" items="{/Books}">
+
+                                        <core:Item key="{ID}" text="{ID}" />
+
+                                    </MultiComboBox>
+                                </fb:control>
+
+                            </fb:FilterGroupItem>
+
+                            <fb:FilterGroupItem name="title" label="Title" groupName="Group1" visibleInFilterBar="true">
+
+                                <fb:control>
+                                    <MultiComboBox id="idComboBox2" items="{/Books}">
+
+                                        <core:Item key="{title}" text="{title}" />
+
+                                    </MultiComboBox>
+                                </fb:control>
+
+                            </fb:FilterGroupItem>
+
+                            <fb:FilterGroupItem name="author/name" label="Author Name" groupName="Group1" visibleInFilterBar="true">
+
+                                <fb:control>
+                                    <Input id="idAuthorName" showValueHelp="true" valueHelpRequest=".onValueHelpRequest"/>
+                                </fb:control>
+
+                            </fb:FilterGroupItem>
+
+                        </fb:filterGroupItems>
+
+                    </fb:FilterBar>
+
+                </f:content>
+
+            </f:DynamicPageHeader>
+        </f:header>
+
+
+        <f:content>
+
+            <Table id="table" items="{
+                    path: '/Books',
+                    parameters: {
+                        $expand: 'author'
+                    }
+                }">
+                <headerToolbar>
+                    <OverflowToolbar>
+                        <Title text="Books List" level="H2"/>
+                    </OverflowToolbar>
+                </headerToolbar>
+                <columns>
+
+                    <Column>
+                        <Text text="ID"/>
+                    </Column>
+
+                    <Column>
+                        <Text text="Title"/>
+                    </Column>
+
+                    <Column>
+                        <Text text="Author"/>
+                    </Column>
+
+                    <Column>
+                        <Text text="Price"/>
+                    </Column>
+
+                </columns>
+
+
+                <items>
+
+                    <ColumnListItem type="Navigation" press=".onDetail">
+
+                        <cells>
+
+                            <Text text="{ID}"/>
+
+                            <Text text="{title}"/>
+
+                            <Text text="{author/name}"/>
+
+                            <Text text="{price}"/>
+
+                        </cells>
+
+                    </ColumnListItem>
+
+                </items>
+
+            </Table>
+
+        </f:content>
+
+    </f:DynamicPage>
+
+</mvc:View>

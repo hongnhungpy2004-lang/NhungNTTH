@@ -1,7 +1,7 @@
 {
-  "_version": "1.86.0",
+  "_version": "1.84.0",
   "sap.app": {
-    "id": "contract",
+    "id": "demo04",
     "type": "application",
     "i18n": "i18n/i18n.properties",
     "applicationVersion": {
@@ -12,8 +12,18 @@
     "resources": "resources.json",
     "sourceTemplate": {
       "id": "@sap/generator-fiori:basic",
-      "version": "1.30.0",
-      "toolsId": "d9799022-625e-4b7e-b591-1a04dc87956f"
+      "version": "1.24.0",
+      "toolsId": "d1f785ed-1edc-4aaf-8c7b-13ade87aa196"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/admin/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "odataVersion": "4.01"
+        }
+      }
     }
   },
   "sap.ui": {
@@ -35,7 +45,7 @@
   "sap.ui5": {
     "flexEnabled": true,
     "dependencies": {
-      "minUI5Version": "1.150.1",
+      "minUI5Version": "1.151.0",
       "libs": {
         "sap.m": {},
         "sap.ui.core": {}
@@ -49,7 +59,16 @@
       "i18n": {
         "type": "sap.ui.model.resource.ResourceModel",
         "settings": {
-          "bundleName": "contract.i18n.i18n"
+          "bundleName": "demo04.i18n.i18n"
+        }
+      },
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true
         }
       }
     },
@@ -68,28 +87,39 @@
         "transition": "slide",
         "type": "View",
         "viewType": "XML",
-        "path": "contract.view",
+        "path": "demo04.view",
         "async": true,
-        "viewPath": "contract.view"
+        "viewPath": "demo04.view"
       },
       "routes": [
         {
-          "name": "RoutecontractList",
+          "name": "RouteMainPage",
           "pattern": ":?query:",
           "target": [
-            "TargetcontractList"
+            "TargetMainPage"
+          ]
+        },
+        {
+          "name": "RouteDetail",
+          "pattern": "detail/{ID}",
+          "target": [
+            "TargetDetail"
           ]
         }
       ],
       "targets": {
-        "TargetcontractList": {
-          "id": "contractList",
-          "name": "contractList"
+        "TargetMainPage": {
+          "id": "MainPage",
+          "name": "MainPage"
+        },
+        "TargetDetail": {
+          "id": "Detail",
+          "name": "Detail"
         }
       }
     },
     "rootView": {
-      "viewName": "contract.view.App",
+      "viewName": "demo04.view.App",
       "type": "XML",
       "id": "App",
       "async": true

@@ -10,6 +10,9 @@ entity Books : managed {
   stock  : Integer;
   price  : Decimal;
   currency : Currency;
+
+  chapters: Association to many Chapters
+  on chapters.book =$self;
 }
 
 entity Authors : managed {
@@ -21,4 +24,14 @@ entity Authors : managed {
 entity Genres : sap.common.CodeList {
   key ID : Integer;
   parent : Association to Genres;
+}
+
+entity Chapters: managed {
+  key ID: Integer;
+
+  chapterNumber: Integer;
+  title: String;
+  content: String;
+
+  book : Association to Books
 }

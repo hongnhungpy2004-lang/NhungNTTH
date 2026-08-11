@@ -2,7 +2,7 @@
 
 specVersion: "4.0"
 metadata:
-  name: contract
+  name: demo04
 type: application
 server:
   customMiddleware:
@@ -14,7 +14,7 @@ server:
           path:
             - /resources
             - /test-resources
-          url: https://ui5.sap.com
+          url: https://sapui5.hana.ondemand.com
     - name: fiori-tools-appreload
       afterMiddleware: compression
       configuration:
@@ -26,8 +26,3 @@ server:
       configuration:
         flp:
           theme: sap_horizon
-builder:
-  resources:
-    excludes:
-      - /test/**
-      - /localService/**

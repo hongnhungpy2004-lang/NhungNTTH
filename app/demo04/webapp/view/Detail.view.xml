@@ -1,0 +1,51 @@
+<mvc:View controllerName="demo04.controller.Detail"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+
+    <Page id="page" title="{i18n>title}" showNavButton="true" navButtonPress=".onNavBack">
+
+        <ObjectHeader title="{title}" number="ID: {ID}">
+            <attributes>
+                <ObjectAttribute text=" Ngày tạo: {createdAt}"/>
+                <ObjectAttribute text="Người tạo: {createdBy}"/>
+                <ObjectAttribute text="Tác giả: {author/name}"/>
+            </attributes>
+        </ObjectHeader>
+
+        <Button text="Add Chapter" icon="sap-icon://add" type="Emphasized" press=".onAddChapter" class="sapUiSmallMargin"/>
+
+        <Table id="ChaptersListTable" items="{chapters}">
+            <columns>
+                <Column width="12rem">
+                    <Text text="Chapter Number"/>
+                </Column>
+
+                <Column width="12rem">
+                    <Text text="Title"/>
+                </Column>
+
+                <Column width="12rem">
+                    <Text text="Content"/>
+                </Column>
+            </columns>
+
+            <items>
+                <ColumnListItem>
+    <cells>
+        <Input value="{chapterNumber}"/>
+        <Input value="{title}"/>
+        <Input value="{content}"/>
+    </cells>
+</ColumnListItem>
+            </items>
+        </Table>
+        <footer>
+            <Toolbar>
+                <ToolbarSpacer/>
+                <Button text="Save" icon="sap-icon://save" type="Emphasized" press=".onSaveChapter"/>
+
+            </Toolbar>
+        </footer>
+    </Page>
+
+</mvc:View>

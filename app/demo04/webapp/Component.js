@@ -1,10 +1,10 @@
 sap.ui.define([
     "sap/ui/core/UIComponent",
-    "contract/model/models"
+    "demo04/model/models"
 ], (UIComponent, models) => {
     "use strict";
 
-    return UIComponent.extend("contract.Component", {
+    return UIComponent.extend("demo04.Component", {
         metadata: {
             manifest: "json",
             interfaces: [
