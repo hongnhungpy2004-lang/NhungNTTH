@@ -13,8 +13,9 @@
         </ObjectHeader>
 
         <Button text="Add Chapter" icon="sap-icon://add" type="Emphasized" press=".onAddChapter" class="sapUiSmallMargin"/>
+        <Button text="Delete" icon="sap-icon://delete" type="Reject" press=".onDeleteChapter" class="sapUiSmallMargin"/>
 
-        <Table id="ChaptersListTable" items="{chapters}">
+        <Table id="ChaptersListTable" items="{chapters}" mode="MultiSelect">
             <columns>
                 <Column width="12rem">
                     <Text text="Chapter Number"/>
@@ -31,12 +32,12 @@
 
             <items>
                 <ColumnListItem>
-    <cells>
-        <Input value="{chapterNumber}"/>
-        <Input value="{title}"/>
-        <Input value="{content}"/>
-    </cells>
-</ColumnListItem>
+                    <cells>
+                        <Input value="{chapterNumber}"/>
+                        <Input value="{title}"/>
+                        <Input value="{content}"/>
+                    </cells>
+                </ColumnListItem>
             </items>
         </Table>
         <footer>
