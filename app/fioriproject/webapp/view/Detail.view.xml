@@ -1,0 +1,139 @@
+<mvc:View 
+controllerName="fioriproject.controller.Detail"
+xmlns:mvc="sap.ui.core.mvc"
+	xmlns="sap.uxap"
+	xmlns:m="sap.m"
+	xmlns:blockcolor="fioriproject.Detail.SharedBlocks"
+	height="100%">
+	<ObjectPageLayout id="ObjectPageLayout" upperCaseAnchorBar="false">
+		<headerTitle>
+			<ObjectPageHeader objectTitle="Contract Detail">
+            <actions>
+            <ObjectPageHeaderActionButton
+            icon="sap-icon://nav-back"
+            text="Back"
+            press=".onNavBack"/>
+            </actions>
+			</ObjectPageHeader>
+		</headerTitle>
+
+		<headerContent>
+			<m:ObjectAttribute title="Pair ID" text="{PairID}"/>
+		</headerContent>
+
+		<sections>
+    <ObjectPageSection title="Section 1" titleUppercase="false">
+        <subSections>
+            <ObjectPageSubSection title="Purchase Order">
+                <blocks>
+                    <m:VBox >
+                            <m:Text text="Purchase Order No: {purchaseOrders/PurchaseOrderNo}"/>
+
+                            <m:Text text="Buy Contract No: {purchaseOrders/BuyContractNo}"/>
+                        </m:VBox>
+                </blocks>
+            </ObjectPageSubSection>
+        </subSections>
+    </ObjectPageSection>
+
+    <ObjectPageSection title="Section 2" titleUppercase="false">
+        <subSections>
+            <ObjectPageSubSection title="Sales Order">
+                <blocks>
+                    <m:VBox>
+                            <m:Text text="Sales Order No: {saleOrders/SalesOrderNo}"/>
+
+                            <m:Text text="SellContract No: {saleOrders/SellContractNo}"/>
+                        </m:VBox>
+                </blocks>
+            </ObjectPageSubSection>
+        </subSections>
+    </ObjectPageSection>
+
+    <ObjectPageSection title="Section 3" titleUppercase="false">
+    <subSections>
+        <ObjectPageSubSection title="Purchase Order Item">
+            <blocks>
+
+                <m:VBox>
+                    <m:OverflowToolbar>
+                        <m:ToolbarSpacer />
+
+                        <m:Button
+                            text="Add"
+                            icon="sap-icon://add"
+                            press=".onAddPurchaseOrderItem" />
+                    </m:OverflowToolbar>
+
+                    <m:Table id="purchaseOrderItemTable" items="{purchaseOrders/items}" mode="MultiSelect">
+                        <m:columns>
+                            <m:Column>
+                                <m:Text text="Item Line No"/>
+                            </m:Column>
+
+                            <m:Column>
+                                <m:Text text="Product CD"/>
+                            </m:Column>
+                        </m:columns>
+
+                        <m:items>
+                            <m:ColumnListItem>
+                                <m:cells>
+                                    <m:Text text="{ItemLineNo}"/>
+                                    <m:Text text="{ProductCd}"/>
+                                </m:cells>
+                            </m:ColumnListItem>
+                        </m:items>
+                    </m:Table>
+                </m:VBox>
+
+            </blocks>
+        </ObjectPageSubSection>
+    </subSections>
+</ObjectPageSection>
+
+<ObjectPageSection title="Section 4" titleUppercase="false">
+    <subSections>
+        <ObjectPageSubSection title="Sales Order Item">
+            <blocks>
+
+                <m:VBox>
+                    <m:OverflowToolbar>
+                        <m:ToolbarSpacer />
+
+                        <m:Button
+                            text="Add"
+                            icon="sap-icon://add"
+                            press=".onAddSalesOrderItem" />
+                    </m:OverflowToolbar>
+
+                    <m:Table items="{saleOrders/items}" mode="MultiSelect">
+                        <m:columns>
+                            <m:Column>
+                                <m:Text text="Item Line No"/>
+                            </m:Column>
+
+                            <m:Column>
+                                <m:Text text="Product CD"/>
+                            </m:Column>
+                        </m:columns>
+
+                        <m:items>
+                            <m:ColumnListItem>
+                                <m:cells>
+                                    <m:Text text="{ItemLineNo}"/>
+                                    <m:Text text="{ProductCd}"/>
+                                </m:cells>
+                            </m:ColumnListItem>
+                        </m:items>
+                    </m:Table>
+                </m:VBox>
+
+            </blocks>
+        </ObjectPageSubSection>
+    </subSections>
+</ObjectPageSection>
+</sections>
+
+	</ObjectPageLayout>
+</mvc:View>

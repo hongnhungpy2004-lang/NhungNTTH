@@ -1,0 +1,166 @@
+<mvc:View
+    controllerName="fioriproject.controller.MainPage"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m"
+    xmlns:f="sap.f"
+    xmlns:fb="sap.ui.comp.filterbar"
+>
+    <f:DynamicPage>
+        <f:title>
+            <f:DynamicPageTitle>
+                <f:heading>
+                    <Title text="Contract List" />
+                </f:heading>
+            </f:DynamicPageTitle>
+        </f:title>
+        <f:header>
+            <f:DynamicPageHeader>
+                <f:content>
+                    <fb:FilterBar
+                        id="filterbar"
+                        search=".onSearch"
+                        useToolbar="false"
+                    >
+                        <fb:filterGroupItems>
+                            <fb:FilterGroupItem
+                                name="PairID"
+                                label="Pair ID"
+                                groupName="Group1"
+                                visibleInFilterBar="true"
+                            >
+                                <fb:control>
+                                    <MultiComboBox
+                                        name="PairID"
+                                        items="{
+		path: '/Contract'
+		}"
+                                    >
+                                        <core:Item
+                                            key="{PairID}"
+                                            text="{PairID}"
+                                        />
+                                    </MultiComboBox>
+                                </fb:control>
+                            </fb:FilterGroupItem>
+                            <fb:FilterGroupItem
+                                name="PairNo"
+                                label="Pair No"
+                                groupName="Group1"
+                                visibleInFilterBar="true"
+                            >
+                                <fb:control>
+                                    <MultiComboBox
+                                        name="PairNo"
+                                        items="{
+		path: '/Contract'
+		}"
+                                    >
+                                        <core:Item
+                                            key="{PairNo}"
+                                            text="{PairNo}"
+                                        />
+                                    </MultiComboBox>
+                                </fb:control>
+                            </fb:FilterGroupItem>
+                            <fb:FilterGroupItem
+                                name="CustomerName"
+                                label="Customer Name"
+                                groupName="Group1"
+                                visibleInFilterBar="true"
+                            >
+                                <fb:control>
+                                    <MultiInput
+                                        width="40%"
+                                        id="multiInput"
+                                        showValueHelp="true"
+                                        suggestionItems="{
+				path: '/Contract',
+				sorter: { path: 'CustomerName' }
+			}"
+                                        valueHelpRequest=".handleValueHelp"
+                                    >
+                                        <core:Item
+                                            key="{PairID}"
+                                            text="{CustomerName}"
+                                        />
+                                    </MultiInput>
+                                </fb:control>
+                            </fb:FilterGroupItem>
+                        </fb:filterGroupItems>
+                    </fb:FilterBar>
+                </f:content>
+            </f:DynamicPageHeader>
+        </f:header>
+        <f:content>
+            <Table
+                id="table"
+                mode="MultiSelect"
+                items="{
+    path: '/Contract',
+    parameters: {
+            $expand: 'status'
+        } }"
+            >
+                <headerToolbar>
+                    <OverflowToolbar>
+                        <ToolbarSpacer />
+
+                        <Button
+                            text="Create"
+                            type="Transparent"
+                            press=".onCreateContract"
+                        />
+                        <Button
+                            text="Delete"
+                            type="Reject"
+                            press=".onDeleteContract"
+                        />
+                    </OverflowToolbar>
+                </headerToolbar>
+
+                <columns>
+                    <Column>
+                        <Text text="Pair ID" />
+                    </Column>
+                    <Column>
+                        <Text text="Pair No" />
+                    </Column>
+                    <Column>
+                        <Text text="Customer Name" />
+                    </Column>
+                    <Column>
+                        <Text text="Status Code" />
+                    </Column>
+                    <Column>
+                        <Text text="Status Master (Description)" />
+                    </Column>
+                </columns>
+                <items>
+                    <ColumnListItem
+                        type="Navigation"
+                        press=".onDetail"
+                    >
+                        <Text text="{PairID}" />
+                        <Text text="{PairNo}" />
+                        <Text text="{CustomerName}" />
+                        <Text text="{StatusCode}" />
+                        <ObjectStatus
+                            text="{status/Description}"
+                            icon="{= ${status/StatusCode} === '10'
+        ? 'sap-icon://sys-enter-2'
+        : ${status/StatusCode} === '20'
+            ? 'sap-icon://alert'
+            : 'sap-icon://sys-cancel' }"
+                            state="{= ${status/StatusCode} === '10'
+        ? 'Success'
+        : ${status/StatusCode} === '20'
+            ? 'Warning'
+            : 'Error' }"
+                        />
+                    </ColumnListItem>
+                </items>
+            </Table>
+        </f:content>
+    </f:DynamicPage>
+</mvc:View>

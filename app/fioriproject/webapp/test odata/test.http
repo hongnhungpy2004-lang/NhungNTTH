@@ -1,0 +1,59 @@
+### Get Contracts
+GET http://localhost:4004/odata/v4/admin/Contract
+
+### Create Contract
+POST http://localhost:4004/odata/v4/admin/createContract
+Content-Type: application/json
+
+{
+    "PairID": "CT001",
+    "PairNo": "P001",
+    "StatusCode": 10,
+    "CustomerName": "Harry"
+}
+
+###
+POST http://localhost:4004/odata/v4/admin/createContract
+Content-Type: application/json
+
+{
+    "PairID": "CT002",
+    "PairNo": "P002",
+    "StatusCode": 10,
+    "CustomerName": "Harry8"
+}
+###
+POST http://localhost:4004/odata/v4/admin/deleteContract
+Content-Type: application/json
+
+{
+    "PairID": "CT002"
+}
+
+###
+POST http://localhost:4004/odata/v4/admin/createContract
+Content-Type: application/json
+
+{
+    "PairNo": "PN001",
+    "StatusCode": 1,
+    "CustomerName": "ABC Customer"
+}
+
+###
+POST http://localhost:4004/odata/v4/admin/deleteContract
+Content-Type: application/json
+
+{
+    "PairID": "Contract-11081175"
+}
+
+###
+POST http://localhost:4004/odata/v4/admin/createPurchaseOrderItem
+Content-Type: application/json
+
+{
+    "purchaseOrder_PurchaseOrderNo": "PurchaseOrder-13539815",
+    "ItemLineNo": "10",
+    "ProductCd": "ProductCd-27407711"
+}
