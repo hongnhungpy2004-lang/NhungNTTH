@@ -1,16 +1,89 @@
 <core:FragmentDefinition
-	xmlns="sap.m"
-	xmlns:core="sap.ui.core">
-	<SelectDialog
-		id="valueHelpDialog"
-		title="Customer Name"
-		items="{/Contract}"
-		search="_handleValueHelpSearch"
-		confirm="_handleValueHelpClose"
-		cancel="_handleValueHelpClose"
-		multiSelect="true">
-		<StandardListItem
-			title="{CustomerName}"
-			description="ID: {PairID}" />
-	</SelectDialog>
+    xmlns="sap.ui.comp.valuehelpdialog"
+    xmlns:m="sap.m"
+    xmlns:fb="sap.ui.comp.filterbar"
+    xmlns:core="sap.ui.core">
+
+    <ValueHelpDialog
+        id="valueHelpDialog"
+        title="Customer"
+        ok=".onValueHelpOkPress"
+        cancel=".onValueHelpCancelPress"
+        afterClose=".onValueHelpAfterClose"
+        supportRanges="false"
+        key="PairID"
+        descriptionKey="CustomerName">
+
+        <filterBar>
+            <fb:FilterBar
+                advancedMode="true"
+                search=".onFilterBarSearch"
+                isRunningInValueHelpDialog="true">
+
+                <fb:filterGroupItems>
+
+                    <!-- Pair ID -->
+                    <fb:FilterGroupItem
+                        groupName="__$INTERNAL$"
+                        name="PairID"
+                        label="Pair ID"
+                        visibleInFilterBar="true">
+
+                        <fb:control>
+                            <m:Input
+                                name="PairID"
+                                showSuggestion="true"
+                                showValueHelp="false"
+                                suggestionItems="{
+                                    path: '/Contract',
+                                    sorter: {
+                                        path: 'PairID'
+                                    }
+                                }">
+
+                                <core:Item
+                                    key="{PairID}"
+                                    text="{PairID}" />
+
+                            </m:Input>
+                        </fb:control>
+
+                    </fb:FilterGroupItem>
+
+
+                    <!-- Customer Name -->
+                    <fb:FilterGroupItem
+                        groupName="__$INTERNAL$"
+                        name="CustomerName"
+                        label="Customer Name"
+                        visibleInFilterBar="true">
+
+                        <fb:control>
+                            <m:Input
+                                name="CustomerName"
+                                showSuggestion="true"
+                                showValueHelp="false"
+                                suggestionItems="{
+                                    path: '/Contract',
+                                    sorter: {
+                                        path: 'CustomerName'
+                                    }
+                                }">
+
+                                <core:Item
+                                    key="{PairID}"
+                                    text="{CustomerName}" />
+
+                            </m:Input>
+                        </fb:control>
+
+                    </fb:FilterGroupItem>
+
+                </fb:filterGroupItems>
+
+            </fb:FilterBar>
+        </filterBar>
+
+    </ValueHelpDialog>
+
 </core:FragmentDefinition>

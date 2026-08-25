@@ -3,6 +3,7 @@
     xmlns:mvc="sap.ui.core.mvc"
     xmlns:core="sap.ui.core"
     xmlns="sap.m"
+    xmlns:ui="sap.ui.table"
     xmlns:f="sap.f"
     xmlns:fb="sap.ui.comp.filterbar"
 >
@@ -32,9 +33,7 @@
                                 <fb:control>
                                     <MultiComboBox
                                         name="PairID"
-                                        items="{
-		path: '/Contract'
-		}"
+                                        items="{path: '/Contract'}"
                                     >
                                         <core:Item
                                             key="{PairID}"
@@ -52,9 +51,7 @@
                                 <fb:control>
                                     <MultiComboBox
                                         name="PairNo"
-                                        items="{
-		path: '/Contract'
-		}"
+                                        items="{path: '/Contract'}"
                                     >
                                         <core:Item
                                             key="{PairNo}"
@@ -75,10 +72,10 @@
                                         id="multiInput"
                                         showValueHelp="true"
                                         suggestionItems="{
-				path: '/Contract',
-				sorter: { path: 'CustomerName' }
-			}"
-                                        valueHelpRequest=".handleValueHelp"
+                                            path: '/Contract',
+                                            sorter: { path: 'CustomerName' }
+                                        }"
+                                        valueHelpRequest=".onValueHelpRequested"
                                     >
                                         <core:Item
                                             key="{PairID}"
@@ -93,74 +90,147 @@
             </f:DynamicPageHeader>
         </f:header>
         <f:content>
-            <Table
+            <ui:Table
                 id="table"
-                mode="MultiSelect"
-                items="{
-    path: '/Contract',
-    parameters: {
-            $expand: 'status'
-        } }"
+                selectionMode="MultiToggle"
+                cellClick=".onCellClick"
+                rows="{
+                    path: '/Contract',
+                    parameters: {
+                        $expand: 'status'
+                    }
+                }"
             >
-                <headerToolbar>
-                    <OverflowToolbar>
+                <ui:extension>
+                    <OverflowToolbar style="Clear">
                         <ToolbarSpacer />
 
                         <Button
+                            text="Edit"
+                            icon="sap-icon://edit"
+                            type="Transparent"
+                            press=".onEditContract"
+                            visible="{= !${viewModel>/isEditMode} }"
+                        />
+                        <Button
                             text="Create"
+                            icon="sap-icon://add"
                             type="Transparent"
                             press=".onCreateContract"
+                            visible="{viewModel>/isEditMode}"
                         />
                         <Button
                             text="Delete"
                             type="Reject"
                             press=".onDeleteContract"
+                            visible="{viewModel>/isEditMode}"
+                        />
+
+                        <Button
+                            text="Save"
+                            type="Emphasized"
+                            press=".onSaveEdit"
+                            visible="{viewModel>/isEditMode}"
+                        />
+                        <Button
+                            text="Cancel"
+                            type="Reject"
+                            press=".onCancelEdit"
+                            visible="{viewModel>/isEditMode}"
                         />
                     </OverflowToolbar>
-                </headerToolbar>
+                </ui:extension>
 
-                <columns>
-                    <Column>
-                        <Text text="Pair ID" />
-                    </Column>
-                    <Column>
-                        <Text text="Pair No" />
-                    </Column>
-                    <Column>
-                        <Text text="Customer Name" />
-                    </Column>
-                    <Column>
-                        <Text text="Status Code" />
-                    </Column>
-                    <Column>
-                        <Text text="Status Master (Description)" />
-                    </Column>
-                </columns>
-                <items>
-                    <ColumnListItem
-                        type="Navigation"
-                        press=".onDetail"
-                    >
-                        <Text text="{PairID}" />
-                        <Text text="{PairNo}" />
-                        <Text text="{CustomerName}" />
-                        <Text text="{StatusCode}" />
-                        <ObjectStatus
-                            text="{status/Description}"
-                            icon="{= ${status/StatusCode} === '10'
-        ? 'sap-icon://sys-enter-2'
-        : ${status/StatusCode} === '20'
-            ? 'sap-icon://alert'
-            : 'sap-icon://sys-cancel' }"
-                            state="{= ${status/StatusCode} === '10'
-        ? 'Success'
-        : ${status/StatusCode} === '20'
-            ? 'Warning'
-            : 'Error' }"
-                        />
-                    </ColumnListItem>
-                </items>
-            </Table>
+                <ui:columns>
+
+                    <ui:Column width="11rem">
+                        <ui:label>
+                            <Label text="Pair ID" />
+                        </ui:label>
+                        <ui:template>
+                            <Link
+                                text="{PairID}"
+                                press=".onDetail"
+                                enabled="{= !${viewModel>/isEditMode} }"
+                            />
+                        </ui:template>
+                    </ui:Column>
+
+
+                    <ui:Column width="11rem">
+                        <ui:label>
+                            <Label text="Pair No" />
+                        </ui:label>
+                        <ui:template>
+                            <Text text="{PairNo}" wrapping="false" />
+                        </ui:template>
+                    </ui:Column>
+
+
+                    <ui:Column width="15rem">
+                        <ui:label>
+                            <Label text="Customer Name" />
+                        </ui:label>
+                        <ui:template>
+                            <VBox>
+                                <Text
+                                    text="{CustomerName}"
+                                    visible="{= !${viewModel>/isEditMode} }"
+                                    wrapping="false"
+                                />
+                                <Input
+                                    value="{CustomerName}"
+                                    showValueHelp="true"
+                                    valueHelpRequest=".onCustomerTableValueHelp"
+                                    visible="{viewModel>/isEditMode}"
+                                    editable="{= ${StatusCode} !== 30 }"
+                                />
+                            </VBox>
+                        </ui:template>
+                    </ui:Column>
+
+
+                    <ui:Column width="12rem">
+                        <ui:label>
+                            <Label text="Status Code" />
+                        </ui:label>
+                        <ui:template>
+                            <VBox>
+                                <Text
+                                    text="{StatusCode}"
+                                    visible="{= !${viewModel>/isEditMode} }"
+                                    wrapping="false"
+                                />
+                                <Select
+                                    selectedKey="{StatusCode}"
+                                    change=".onTableStatusChange"
+                                    visible="{viewModel>/isEditMode}"
+                                    enabled="{= ${StatusCode} !== 30 }"
+                                    width="100%"
+                                >
+                                    <core:Item key="10" text="10 - Active" />
+                                    <core:Item key="20" text="20 - In progress" />
+                                    <core:Item key="30" text="30 - Cancelled" />
+                                </Select>
+                            </VBox>
+                        </ui:template>
+                    </ui:Column>
+
+
+                    <ui:Column width="12rem">
+                        <ui:label>
+                            <Label text="Status Master (Description)" />
+                        </ui:label>
+                        <ui:template>
+                            <ObjectStatus
+                                text="{= ${StatusCode} === 10 || ${StatusCode} === '10' ? 'Active' : ${StatusCode} === 20 || ${StatusCode} === '20' ? 'In progress' : 'Cancelled' }"
+                                icon="{= ${StatusCode} === 10 || ${StatusCode} === '10' ? 'sap-icon://sys-enter-2' : ${StatusCode} === 20 || ${StatusCode} === '20' ? 'sap-icon://alert' : 'sap-icon://sys-cancel' }"
+                                state="{= ${StatusCode} === 10 || ${StatusCode} === '10' ? 'Success' : ${StatusCode} === 20 || ${StatusCode} === '20' ? 'Warning' : 'Error' }"
+                            />
+                        </ui:template>
+                    </ui:Column>
+                </ui:columns>
+            </ui:Table>
         </f:content>
     </f:DynamicPage>
 </mvc:View>

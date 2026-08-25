@@ -1,0 +1,18 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+>
+    <SelectDialog
+        id="customerSelectDialog"
+        title="Select Customer"
+        items="{path: '/Contract'}"
+        search=".onCustomerDialogSearch"
+        confirm=".onCustomerDialogConfirm"
+        cancel=".onCustomerDialogCancel"
+    >
+        <StandardListItem
+            title="{CustomerName}"
+            description="{PairID}"
+        />
+    </SelectDialog>
+</core:FragmentDefinition>

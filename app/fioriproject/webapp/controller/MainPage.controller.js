@@ -1,221 +1,381 @@
 sap.ui.define([
-	"sap/ui/core/mvc/Controller",
-	"sap/ui/model/Filter",
-	"sap/ui/model/FilterOperator",
-	"sap/ui/core/Fragment",
-	"sap/m/Token",
-	"sap/m/MessageBox"
-], (Controller, Filter, FilterOperator, Fragment, Token, MessageBox) => {
-	"use strict";
+    "sap/ui/core/mvc/Controller",
+    "sap/ui/model/Filter",
+    "sap/ui/model/FilterOperator",
+    "sap/ui/model/json/JSONModel",
+    "sap/ui/core/Fragment",
+    "sap/m/Token",
+    "sap/m/MessageBox",
+    "sap/m/MessageToast",
+    "sap/m/ColumnListItem",
+    "sap/m/Label",
+    "sap/m/SearchField",
+    "sap/ui/table/Column",
+    "sap/m/Column",
+    "sap/m/Text"
+], (Controller, Filter, FilterOperator, JSONModel, Fragment, Token, MessageBox, MessageToast, ColumnListItem, Label, SearchField, UIColumn, MColumn, Text) => {
+    "use strict";
 
-	return Controller.extend("fioriproject.controller.MainPage", {
-		onInit() {
-			this.oFilterBar = this.getView().byId("filterbar");
-			this.oTable = this.getView().byId("table");
-		},
-		onDetail: function (oEvent) {
+    return Controller.extend("fioriproject.controller.MainPage", {
+        onInit() {
+            this.oFilterBar = this.getView().byId("filterbar");
+            this.oTable = this.getView().byId("table");
 
-			var oItem, oCtx;
+            const oViewModel = new JSONModel({
+                isEditMode: false
+            });
 
-			oItem = oEvent.getSource();
-			oCtx = oItem.getBindingContext();
-			this.getOwnerComponent().getRouter().navTo("RouteDetail", {
-				PairID: oCtx.getProperty("PairID")
-			});
-		},
+            this.getView().setModel(oViewModel, "viewModel");
+        },
 
-		onSearch: function () {
-			var aTableFilters = this.oFilterBar.getFilterGroupItems().reduce(function (aResult, oFilterGroupItem) {
+        onDetail: function (oEvent) {
+            var oItem = oEvent.getSource();
+            var oCtx = oItem.getBindingContext();
+            this.getOwnerComponent().getRouter().navTo("RouteDetail", {
+                PairID: oCtx.getProperty("PairID")
+            });
+        },
 
-				var oControl = oFilterGroupItem.getControl();
-				var aFilters = [];
+        onSearch: function () {
+            var aTableFilters = this.oFilterBar.getFilterGroupItems().reduce(function (aResult, oFilterGroupItem) {
+                var oControl = oFilterGroupItem.getControl();
+                var aFilters = [];
 
-				if (oControl.isA("sap.m.MultiComboBox")) {
-					aFilters = oControl.getSelectedKeys().map(function (sKey) {
-						return new Filter(
-							oFilterGroupItem.getName(),
-							FilterOperator.EQ,
-							sKey
-						);
-					});
-				}
-				else if (oControl.isA("sap.m.MultiInput")) {
-					aFilters = oControl.getTokens().map(function (oToken) {
-						return new Filter(
-							oFilterGroupItem.getName(),
-							FilterOperator.EQ,
-							oToken.getText()
-						);
-					});
-				}
+                if (oControl.isA("sap.m.MultiComboBox")) {
+                    aFilters = oControl.getSelectedKeys().map(function (sKey) {
+                        return new Filter(
+                            oFilterGroupItem.getName(),
+                            FilterOperator.EQ,
+                            sKey
+                        );
+                    });
+                } else if (oControl.isA("sap.m.MultiInput")) {
+                    aFilters = oControl.getTokens().map(function (oToken) {
+                        const sPairID = oToken.getKey();
+                        return new Filter(
+                            "PairID",
+                            FilterOperator.EQ,
+                            sPairID
+                        );
+                    });
+                }
 
-				if (aFilters.length) {
-					aResult.push(new Filter({
-						filters: aFilters,
-						and: false
-					}));
-				}
+                if (aFilters.length) {
+                    aResult.push(new Filter({
+                        filters: aFilters,
+                        and: false
+                    }));
+                }
 
-				return aResult;
-			}, []);
+                return aResult;
+            }, []);
 
-			this.oTable.getBinding("items").filter(aTableFilters);
-		},
-		handleValueHelp: function (oEvent) {
-			var sInputValue = oEvent.getSource().getValue(),
-				oView = this.getView();
+            // Fix rows binding
+            this.oTable.getBinding("rows").filter(aTableFilters);
+        },
 
-			// create value help dialog
-			if (!this._pValueHelpDialog) {
-				this._pValueHelpDialog = Fragment.load({
-					id: oView.getId(),
-					name: "fioriproject.fragments.fragment",
-					controller: this
-				}).then(function (oValueHelpDialog) {
-					oView.addDependent(oValueHelpDialog);
-					return oValueHelpDialog;
-				});
-			}
+        onValueHelpRequested: function () {
+            this._oBasicSearchField = new SearchField();
 
-			this._pValueHelpDialog.then(function (oValueHelpDialog) {
-				// create a filter for the binding
-				oValueHelpDialog.getBinding("items").filter([new Filter(
-					"CustomerName",
-					FilterOperator.Contains,
-					sInputValue
-				)]);
-				// open value help dialog filtered by the input value
-				oValueHelpDialog.open();
-			});
-		},
+            this.loadFragment({
+                name: "fioriproject.fragments.fragment"
+            }).then(function (oDialog) {
+                this._oValueHelpDialog = oDialog;
+                this.getView().addDependent(oDialog);
 
-		_handleValueHelpSearch: function (evt) {
-			var sValue = evt.getParameter("value");
-			var oFilter = new Filter(
-				"CustomerName",
-				FilterOperator.Contains,
-				sValue
-			);
-			evt.getSource().getBinding("items").filter([oFilter]);
-		},
+                const oFilterBar = oDialog.getFilterBar();
+                oFilterBar.setFilterBarExpanded(false);
+                oFilterBar.setBasicSearch(this._oBasicSearchField);
 
-		_handleValueHelpClose: function (evt) {
-			var aSelectedItems = evt.getParameter("selectedItems"),
-				oMultiInput = this.byId("multiInput");
+                this._oBasicSearchField.attachSearch(function () {
+                    oFilterBar.search();
+                });
 
-			if (aSelectedItems && aSelectedItems.length > 0) {
-				aSelectedItems.forEach(function (oItem) {
-					oMultiInput.addToken(new Token({
-						text: oItem.getTitle()
-					}));
-				});
-			}
-		},
+                oDialog.getTableAsync().then(function (oTable) {
+                    oTable.setModel(this.getView().getModel());
 
-		/// open dialog
-		onCreateContract: function () {
+                    if (oTable.bindRows) {
+                        oTable.bindAggregation("rows", {
+                            path: "/Contract",
+                            events: {
+                                dataReceived: function () {
+                                    oDialog.update();
+                                }
+                            }
+                        });
 
-			var oView = this.getView();
+                        const oColumnPairID = new UIColumn({
+                            label: new Label({ text: "Pair ID" }),
+                            template: new Text({ wrapping: false, text: "{PairID}" })
+                        });
+                        oColumnPairID.data({ fieldName: "PairID" });
 
-			if (!this._pCreateDialog) {
-				this._pCreateDialog = Fragment.load({
-					id: oView.getId(),
-					name: "fioriproject.fragments.CreateContract",
-					controller: this
-				}).then(function (oDialog) {
+                        const oColumnCustomerName = new UIColumn({
+                            label: new Label({ text: "Customer Name" }),
+                            template: new Text({ wrapping: false, text: "{CustomerName}" })
+                        });
+                        oColumnCustomerName.data({ fieldName: "CustomerName" });
 
-					oView.addDependent(oDialog);
+                        oTable.addColumn(oColumnPairID);
+                        oTable.addColumn(oColumnCustomerName);
+                    }
 
-					return oDialog;
-				});
-			}
+                    if (oTable.bindItems) {
+                        oTable.bindAggregation("items", {
+                            path: "/Contract",
+                            template: new ColumnListItem({
+                                cells: [
+                                    new Text({ text: "{PairID}" }),
+                                    new Text({ text: "{CustomerName}" })
+                                ]
+                            }),
+                            events: {
+                                dataReceived: function () {
+                                    oDialog.update();
+                                }
+                            }
+                        });
 
-			this._pCreateDialog.then(function (oDialog) {
-				oDialog.open();
-			});
-		},
+                        oTable.addColumn(new MColumn({
+                            header: new Label({ text: "Pair ID" })
+                        }));
+                        oTable.addColumn(new MColumn({
+                            header: new Label({ text: "Customer Name" })
+                        }));
+                    }
 
-		onCancelCreate: function () {
+                    oDialog.update();
+                }.bind(this));
 
-			this._pCreateDialog.then(function (oDialog) {
-				oDialog.close();
-			});
-		},
-		onSaveCreate: async function () {
+                oDialog.open();
+            }.bind(this));
+        },
 
-			const oView = this.getView();
+        onValueHelpOkPress: function (oEvent) {
+            const aTokens = oEvent.getParameter("tokens");
+            const oMultiInput = this.byId("multiInput");
+            oMultiInput.setTokens(aTokens);
+            this._oValueHelpDialog.close();
+        },
 
-			// Lấy dữ liệu từ 4 Input
-			const sPairID = oView.byId("pairIDInput").getValue();
-			const sPairNo = oView.byId("pairNoInput").getValue();
-			const sCustomerName = oView.byId("customerNameInput").getValue();
-			const iStatusCode = parseInt(
-				oView.byId("statusCodeInput").getValue(),
-				10
-			);
+        onValueHelpCancelPress: function () {
+            this._oValueHelpDialog.close();
+        },
 
-			// Lấy OData V4 Model
-			const oModel = oView.getModel();
+        onValueHelpAfterClose: function () {
+            this._oValueHelpDialog.destroy();
+            this._oValueHelpDialog = null;
+        },
 
-			// Tạo binding tới Action
-			const oAction = oModel.bindContext("/createContract(...)");
+        onFilterBarSearch: function (oEvent) {
+            const sSearchQuery = this._oBasicSearchField.getValue();
+            const aSelectionSet = oEvent.getParameter("selectionSet");
 
-			// Truyền 4 input vào Action
-			oAction.setParameter("PairID", sPairID);
-			oAction.setParameter("PairNo", sPairNo);
-			oAction.setParameter("StatusCode", iStatusCode);
-			oAction.setParameter("CustomerName", sCustomerName);
+            const aFilters = aSelectionSet.reduce(function (aResult, oControl) {
+                if (oControl.getValue()) {
+                    aResult.push(new Filter({
+                        path: oControl.getName(),
+                        operator: FilterOperator.Contains,
+                        value1: oControl.getValue()
+                    }));
+                }
+                return aResult;
+            }, []);
 
-			try {
+            aFilters.push(new Filter({
+                filters: [
+                    new Filter({
+                        path: "PairID",
+                        operator: FilterOperator.Contains,
+                        value1: sSearchQuery
+                    }),
+                    new Filter({
+                        path: "CustomerName",
+                        operator: FilterOperator.Contains,
+                        value1: sSearchQuery
+                    })
+                ],
+                and: false
+            }));
 
-				// Execute Action
-				await oAction.execute();
+            this._filterTable(new Filter({
+                filters: aFilters,
+                and: true
+            }));
+        },
 
-				// Đóng Dialog
-				this._pCreateDialog.then(function (oDialog) {
-					oDialog.close();
-				});
+        _filterTable: function (oFilter) {
+            const oValueHelpDialog = this._oValueHelpDialog;
+            oValueHelpDialog.getTableAsync().then(function (oTable) {
+                if (oTable.bindRows) {
+                    oTable.getBinding("rows").filter(oFilter);
+                }
+                if (oTable.bindItems) {
+                    oTable.getBinding("items").filter(oFilter);
+                }
+                oValueHelpDialog.update();
+            });
+        },
 
-				// Refresh Table
-				this.oTable.getBinding("items").refresh();
+        onCreateContract: function () {
+            var oView = this.getView();
+            if (!this._pCreateDialog) {
+                this._pCreateDialog = Fragment.load({
+                    id: oView.getId(),
+                    name: "fioriproject.fragments.CreateContract",
+                    controller: this
+                }).then(function (oDialog) {
+                    oView.addDependent(oDialog);
+                    return oDialog;
+                });
+            }
+            this._pCreateDialog.then(function (oDialog) {
+                oDialog.open();
+            });
+        },
 
-				console.log("Create Contract successfully");
+        onCancelCreate: function () {
+            this._pCreateDialog.then(function (oDialog) {
+                oDialog.close();
+            });
+        },
 
-			} catch (oError) {
+        onSaveCreate: async function () {
+            const oView = this.getView();
+            const sPairID = oView.byId("pairIDInput").getValue();
+            const sPairNo = oView.byId("pairNoInput").getValue();
+            const sCustomerName = oView.byId("customerNameInput").getValue();
+            const iStatusCode = parseInt(oView.byId("statusCodeInput").getValue(), 10);
 
-				console.error("Create Contract failed:", oError);
+            const oModel = oView.getModel();
+            const oAction = oModel.bindContext("/createContract(...)");
+            oAction.setParameter("PairID", sPairID);
+            oAction.setParameter("PairNo", sPairNo);
+            oAction.setParameter("StatusCode", iStatusCode);
+            oAction.setParameter("CustomerName", sCustomerName);
 
-			}
-		},
+            try {
+                await oAction.execute();
+                this._pCreateDialog.then(function (oDialog) {
+                    oDialog.close();
+                });
+                // Fix rows binding
+                this.oTable.getBinding("rows").refresh();
+            } catch (oError) {
+                console.error("Create Contract failed:", oError);
+            }
+        },
 
-		onDeleteContract: async function () {
-			const aSelectedItems = this.oTable.getSelectedItems();
-			if (aSelectedItems.length === 0) {
-				return;
-			}
+        onDeleteContract: async function () {
+            const aSelectedIndices = this.oTable.getSelectedIndices();
+            if (aSelectedIndices.length === 0) {
+                return;
+            }
 
-			const oModel = this.getView().getModel();
-			for (const oItem of aSelectedItems) {
-				try {
-					const oContext = oItem.getBindingContext();
-					const sPairID = oContext.getProperty("PairID");
+            const oModel = this.getView().getModel();
+            for (const iIndex of aSelectedIndices) {
+                try {
+                    const oContext = this.oTable.getContextByIndex(iIndex);
+                    if (!oContext) continue;
 
-					const oAction = oModel.bindContext("/deleteContract(...)");
-					oAction.setParameter("PairID", sPairID);
-					await oAction.execute();
-				} catch (oError) {
-					const sMessage =
-						oError?.error?.message ||
-						oError?.message ||
-						"Cannot delete contract";
+                    const sPairID = oContext.getProperty("PairID");
+                    const oAction = oModel.bindContext("/deleteContract(...)");
+                    oAction.setParameter("PairID", sPairID);
+                    await oAction.execute();
+                } catch (oError) {
+                    const sMessage = oError?.error?.message || oError?.message || "Cannot delete contract";
+                    MessageBox.error(sMessage);
+                }
+            }
+            // Fix rows binding & clear selection
+            this.oTable.getBinding("rows").refresh();
+            this.oTable.clearSelection();
+        },
 
-					MessageBox.error(sMessage);
-				}
-			}
-			this.oTable.getBinding("items").refresh();
+        onEditContract: function () {
+            this.getView().getModel("viewModel").setProperty("/isEditMode", true);
+        },
 
-			this.oTable.removeSelections();
+        onCancelEdit: function () {
+            const oModel = this.getView().getModel();
 
-		}
-	});
+            if (oModel.hasPendingChanges && oModel.hasPendingChanges("myUpdateGroup")) {
+                oModel.resetChanges("myUpdateGroup");
+            }
+            this.oTable.getBinding("rows").refresh();
+            this.getView().getModel("viewModel").setProperty("/isEditMode", false);
+        },
+
+        onSaveEdit: async function () {
+            const oModel = this.getView().getModel();
+            const oViewModel = this.getView().getModel("viewModel");
+
+            try {
+                await oModel.submitBatch("myUpdateGroup");
+
+                if (oModel.hasPendingChanges("myUpdateGroup")) {
+                    MessageBox.error("Có lỗi xảy ra khi lưu dữ liệu từ server.");
+                    return;
+                }
+
+                MessageToast.show("Lưu thành công!");
+                oViewModel.setProperty("/isEditMode", false);
+                this.oTable.getBinding("rows").refresh();
+            } catch (oError) {
+                MessageBox.error("Update failed: " + (oError.message || ""));
+            }
+        },
+
+        onCustomerTableValueHelp: function (oEvent) {
+            const oInput = oEvent.getSource();
+            this._oEditingContext = oInput.getBindingContext();
+
+            if (!this._pCustomerSelectDialog) {
+                this._pCustomerSelectDialog = this.loadFragment({
+                    name: "fioriproject.fragments.CustomerSelectDialog"
+                });
+            }
+
+            this._pCustomerSelectDialog.then(function (oDialog) {
+                oDialog.getBinding("items").filter([]);
+                oDialog.open();
+            });
+        },
+
+        onCustomerDialogSearch: function (oEvent) {
+            const sValue = oEvent.getParameter("value");
+            const aFilters = [];
+
+            if (sValue) {
+                aFilters.push(new Filter("CustomerName", FilterOperator.Contains, sValue));
+            }
+
+            oEvent.getSource().getBinding("items").filter(aFilters);
+        },
+
+        onCustomerDialogConfirm: function (oEvent) {
+            const oSelectedItem = oEvent.getParameter("selectedItem");
+
+            if (oSelectedItem && this._oEditingContext) {
+                const sCustomerName = oSelectedItem.getTitle();
+                this._oEditingContext.setProperty("CustomerName", sCustomerName, "myUpdateGroup");
+            }
+
+            this._oEditingContext = null;
+        },
+
+        onCustomerDialogCancel: function () {
+            this._oEditingContext = null;
+        },
+
+        onTableStatusChange: function (oEvent) {
+            const oSelect = oEvent.getSource();
+            const sNewKey = oSelect.getSelectedKey();
+            const oContext = oSelect.getBindingContext();
+
+            if (oContext) {
+                oContext.setProperty("StatusCode", parseInt(sNewKey, 10), "myUpdateGroup");
+            }
+        }
+    });
 });
